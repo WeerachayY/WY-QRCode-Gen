@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QR Code Generator - รองรับภาษาไทย</title>
+
+<!-- PWA -->
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0a0a0f">
+<meta name="description" content="QR Code Generator รองรับภาษาไทย อังกฤษ อิโมจิ ใช้งาน offline ได้">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="QRCode Gen.">
+<meta name="mobile-web-app-capable" content="yes">
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --bg: #0a0a0f;
+    --surface: #13131a;
+    --surface2: #1a1a24;
+    --border: #2a2a3a;
+    --accent: #6ee7b7;
+    --accent2: #34d399;
+    --accent-glow: rgba(110, 231, 183, 0.15);
+    --text: #e8e8ed;
+    --text2: #9090a0;
+    --radius: 16px;
+  }
+
+  body {
+    font-family: 'Noto Sans Thai', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    position: relative;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: 
+      radial-gradient(ellipse at 20% 50%, rgba(110, 231, 183, 0.04) 0%, transparent 50%),
+      radial-gradient(ellipse at 80% 20%, rgba(52, 211, 153, 0.03) 0%, transparent 50%);
+    z-index: 0;
+    animation: drift 20s ease-in-out infinite;
+  }
+
+  @keyframes drift {
+    0%, 100% { transform: translate(0, 0); }
+    50% { transform: translate(-30px, 20px); }
+  }
+
+  .container {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 520px;
+  }
+
+  .header {
+    text-align: center;
+    margin-bottom: 32px;
+  }
+
+  .header h1 {
+    font-family: 'Space Mono', monospace;
+    font-size: 28px;
+    font-weight: 700;
+    letter-spacing: -1px;
+    margin-bottom: 8px;
+    background: linear-gradient(135deg, var(--accent), #a7f3d0);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .header p {
+    color: var(--text2);
+    font-size: 14px;
+    font-weight: 300;
+  }
+
+  .badge {
+    display: inline-block;
+    background: var(--accent-glow);
+    border: 1px solid rgba(110, 231, 183, 0.25);
+    color: var(--accent);
+    font-size: 11px;
+    font-weight: 600;
+    padding: 4px 12px;
+    border-radius: 100px;
+    margin-bottom: 16px;
+    font-family: 'Space Mono', monospace;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 28px;
+    margin-bottom: 20px;
+    transition: border-color 0.3s;
+  }
+
+  .card:focus-within {
+    border-color: rgba(110, 231, 183, 0.3);
+  }
+
+  label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text2);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 12px;
+    font-family: 'Space Mono', monospace;
+  }
+
+  textarea {
+    width: 100%;
+    min-height: 100px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    color: var(--text);
+    font-family: 'Noto Sans Thai', sans-serif;
+    font-size: 16px;
+    line-height: 1.6;
+    resize: vertical;
+    outline: none;
+    transition: border-color 0.3s, box-shadow 0.3s;
+  }
+
+  textarea::placeholder {
+    color: #505068;
+  }
+
+  textarea:focus {
+    border-color: var(--accent2);
+    box-shadow: 0 0 0 3px var(--accent-glow);
+  }
+
+  .char-count {
+    text-align: right;
+    font-size: 12px;
+    color: var(--text2);
+    margin-top: 8px;
+    font-family: 'Space Mono', monospace;
+  }
+
+  .btn-generate {
+    width: 100%;
+    padding: 16px;
+    background: linear-gradient(135deg, var(--accent2), var(--accent));
+    color: #0a0a0f;
+    border: none;
+    border-radius: 12px;
+    font-family: 'Noto Sans Thai', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.3s;
+    position: relative;
+    overflow: hidden;
+    margin-top: 16px;
+  }
+
+  .btn-generate:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 30px rgba(110, 231, 183, 0.25);
+  }
+
+  .btn-generate:active {
+    transform: translateY(0);
+  }
+
+  .btn-generate:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+  }
+
+  .qr-output {
+    display: none;
+    text-align: center;
+    animation: fadeUp 0.5s ease;
+  }
+
+  .qr-output.visible {
+    display: block;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .qr-frame {
+    display: inline-block;
+    background: #ffffff;
+    border-radius: 16px;
+    padding: 24px;
+    box-shadow: 0 0 60px rgba(110, 231, 183, 0.1);
+    position: relative;
+  }
+
+  .qr-frame canvas {
+    display: block;
+    border-radius: 4px;
+  }
+
+  .qr-text-preview {
+    margin-top: 16px;
+    padding: 12px 16px;
+    background: var(--surface2);
+    border-radius: 10px;
+    font-size: 13px;
+    color: var(--text2);
+    word-break: break-all;
+    max-height: 60px;
+    overflow-y: auto;
+  }
+
+  .qr-actions {
+    margin-top: 16px;
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+  }
+
+  .btn-secondary {
+    padding: 10px 20px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--text);
+    font-family: 'Noto Sans Thai', sans-serif;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .btn-secondary:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .error-msg {
+    color: #f87171;
+    font-size: 13px;
+    margin-top: 8px;
+    display: none;
+  }
+
+  .error-msg.visible {
+    display: block;
+    animation: shake 0.4s ease;
+  }
+
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-6px); }
+    75% { transform: translateX(6px); }
+  }
+
+  .btn-install {
+    display: none;
+    width: 100%;
+    padding: 14px;
+    margin-top: 4px;
+    background: transparent;
+    border: 1.5px dashed var(--accent2);
+    border-radius: 12px;
+    color: var(--accent);
+    font-family: 'Noto Sans Thai', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s;
+  }
+
+  .btn-install.visible {
+    display: block;
+    animation: fadeUp 0.4s ease;
+  }
+
+  .btn-install:hover {
+    background: var(--accent-glow);
+    border-style: solid;
+  }
+
+  .info-box {
+    margin-top: 24px;
+    padding: 16px 20px;
+    background: rgba(110, 231, 183, 0.05);
+    border: 1px solid rgba(110, 231, 183, 0.12);
+    border-radius: 12px;
+    font-size: 13px;
+    color: var(--text2);
+    line-height: 1.7;
+  }
+
+  .info-box strong {
+    color: var(--accent);
+  }
+
+  .examples {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 12px;
+  }
+
+  .example-chip {
+    padding: 6px 14px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 100px;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.2s;
+    color: var(--text);
+  }
+
+  .example-chip:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: var(--accent-glow);
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div class="header">
+    <div class="badge">UTF-8 · Byte Mode</div>
+    <h1>QR Code Generator</h1>
+    <p>รองรับภาษาไทย อังกฤษ อิโมจิ และเว้นวรรค</p>
+  </div>
+
+  <div class="card">
+    <label>ข้อความที่ต้องการสร้าง QR Code</label>
+    <textarea id="inputText" placeholder="พิมพ์ข้อความตรงนี้... เช่น สวัสดีครับ เป็นอย่างไรกันบ้าง"></textarea>
+    <div class="char-count"><span id="charCount">0</span> ตัวอักษร</div>
+    <div class="error-msg" id="errorMsg"></div>
+
+    <div class="examples">
+      <span class="example-chip" onclick="setExample('สวัสดีครับ เป็นอย่างไรกันบ้าง')">สวัสดีครับ เป็นอย่างไรกันบ้าง</span>
+      <span class="example-chip" onclick="setExample('Hello World 🌏')">Hello World 🌏</span>
+      <span class="example-chip" onclick="setExample('ทดสอบ ภาษาไทย ปนกับ English')">ไทย + English</span>
+    </div>
+
+    <button class="btn-generate" id="btnGenerate" onclick="generateQR()">สร้าง QR Code</button>
+  </div>
+
+  <div class="card qr-output" id="qrOutput">
+    <div class="qr-frame">
+      <canvas id="qrCanvas"></canvas>
+    </div>
+    <div class="qr-text-preview" id="qrPreview"></div>
+    <div class="qr-actions">
+      <button class="btn-secondary" onclick="downloadQR()">💾 ดาวน์โหลด PNG</button>
+      <button class="btn-secondary" onclick="copyImage()">📋 คัดลอกรูป</button>
+    </div>
+  </div>
+
+  <button class="btn-install" id="btnInstall" onclick="installApp()">
+    ⬇️ ติดตั้งเป็นแอปในเครื่อง
+  </button>
+
+  <div class="info-box">
+    <strong>ทำไมถึงใช้งานได้กับภาษาไทย?</strong><br>
+    App นี้บังคับใช้ <strong>Byte mode</strong> และแปลงข้อความเป็น <strong>UTF-8 bytes</strong> ก่อนสร้าง QR Code 
+    ทำให้รองรับทุกภาษา รวมถึงเว้นวรรคและอิโมจิ
+  </div>
+</div>
+
+<script>
+// === Core: UTF-8 String to Byte Array ===
+function stringToUTF8Bytes(str) {
+  const encoder = new TextEncoder(); // TextEncoder always outputs UTF-8
+  return encoder.encode(str);
+}
+
+// === Generate QR Code ===
+function generateQR() {
+  const text = document.getElementById('inputText').value.trim();
+  const errorMsg = document.getElementById('errorMsg');
+  const output = document.getElementById('qrOutput');
+
+  // Reset
+  errorMsg.classList.remove('visible');
+  output.classList.remove('visible');
+
+  if (!text) {
+    errorMsg.textContent = 'กรุณาพิมพ์ข้อความก่อน';
+    errorMsg.classList.add('visible');
+    return;
+  }
+
+  // Convert text to UTF-8 bytes
+  const utf8Bytes = stringToUTF8Bytes(text);
+
+  // Determine QR version based on data length
+  // Type 0 = auto-detect version, but we force Byte mode
+  let typeNumber = 0;
+  let errorCorrectionLevel = 'M';
+
+  // Try creating QR with auto version
+  let qr;
+  try {
+    qr = qrcode(typeNumber, errorCorrectionLevel);
+
+    // === KEY: Force Byte mode (addData with 'Byte' parameter) ===
+    // This is what prevents the Thai+space bug!
+    qr.addData(byteArrayToString(utf8Bytes), 'Byte');
+    qr.make();
+  } catch (e) {
+    // If auto-detect fails, try with larger type numbers
+    let success = false;
+    for (let t = 5; t <= 40; t++) {
+      try {
+        qr = qrcode(t, errorCorrectionLevel);
+        qr.addData(byteArrayToString(utf8Bytes), 'Byte');
+        qr.make();
+        success = true;
+        break;
+      } catch (e2) {
+        continue;
+      }
+    }
+    if (!success) {
+      errorMsg.textContent = 'ข้อความยาวเกินไป ไม่สามารถสร้าง QR Code ได้';
+      errorMsg.classList.add('visible');
+      return;
+    }
+  }
+
+  // Render to canvas
+  const canvas = document.getElementById('qrCanvas');
+  const moduleCount = qr.getModuleCount();
+  const cellSize = Math.max(6, Math.min(10, Math.floor(280 / moduleCount)));
+  const size = moduleCount * cellSize;
+
+  canvas.width = size;
+  canvas.height = size;
+
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, size, size);
+
+  for (let row = 0; row < moduleCount; row++) {
+    for (let col = 0; col < moduleCount; col++) {
+      if (qr.isDark(row, col)) {
+        ctx.fillStyle = '#0a0a0f';
+        // Slightly rounded modules for style
+        roundRect(ctx, col * cellSize, row * cellSize, cellSize - 0.5, cellSize - 0.5, 1);
+        ctx.fill();
+      }
+    }
+  }
+
+  // Show output
+  document.getElementById('qrPreview').textContent = text;
+  output.classList.add('visible');
+
+  // Scroll to result
+  output.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+// Convert byte array to binary string for qrcode-generator Byte mode
+function byteArrayToString(bytes) {
+  let str = '';
+  for (let i = 0; i < bytes.length; i++) {
+    str += String.fromCharCode(bytes[i]);
+  }
+  return str;
+}
+
+// Rounded rectangle helper
+function roundRect(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.lineTo(x + w - r, y);
+  ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+  ctx.lineTo(x + w, y + h - r);
+  ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  ctx.lineTo(x + r, y + h);
+  ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+  ctx.lineTo(x, y + r);
+  ctx.quadraticCurveTo(x, y, x + r, y);
+  ctx.closePath();
+}
+
+// === Download ===
+function downloadQR() {
+  const canvas = document.getElementById('qrCanvas');
+  // Create a larger canvas with padding for download
+  const padding = 40;
+  const dlCanvas = document.createElement('canvas');
+  dlCanvas.width = canvas.width + padding * 2;
+  dlCanvas.height = canvas.height + padding * 2;
+  const ctx = dlCanvas.getContext('2d');
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, dlCanvas.width, dlCanvas.height);
+  ctx.drawImage(canvas, padding, padding);
+
+  const link = document.createElement('a');
+  link.download = 'qrcode.png';
+  link.href = dlCanvas.toDataURL('image/png');
+  link.click();
+}
+
+// === Copy to clipboard ===
+async function copyImage() {
+  const canvas = document.getElementById('qrCanvas');
+  const btn = event.target.closest('.btn-secondary') || event.target;
+  const orig = btn.textContent;
+
+  // Create larger canvas with padding
+  const padding = 40;
+  const dlCanvas = document.createElement('canvas');
+  dlCanvas.width = canvas.width + padding * 2;
+  dlCanvas.height = canvas.height + padding * 2;
+  const ctx = dlCanvas.getContext('2d');
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, dlCanvas.width, dlCanvas.height);
+  ctx.drawImage(canvas, padding, padding);
+
+  try {
+    // Check if Clipboard API is available
+    if (navigator.clipboard && typeof ClipboardItem !== 'undefined') {
+      const blob = await new Promise(resolve => dlCanvas.toBlob(resolve, 'image/png'));
+      await navigator.clipboard.write([
+        new ClipboardItem({ 'image/png': blob })
+      ]);
+      btn.textContent = '✅ คัดลอกแล้ว!';
+      setTimeout(() => btn.textContent = orig, 1500);
+    } else {
+      // Fallback: open image in new tab
+      const dataUrl = dlCanvas.toDataURL('image/png');
+      const w = window.open('');
+      if (w) {
+        w.document.write('<img src="' + dataUrl + '" style="max-width:100%">');
+        w.document.title = 'QR Code - คลิกขวาเพื่อคัดลอก';
+        btn.textContent = '✅ เปิดในแท็บใหม่แล้ว';
+        setTimeout(() => btn.textContent = orig, 2000);
+      } else {
+        // If popup blocked, download instead
+        downloadQR();
+        btn.textContent = '💾 ดาวน์โหลดแทนแล้ว';
+        setTimeout(() => btn.textContent = orig, 2000);
+      }
+    }
+  } catch (e) {
+    // Final fallback: just download
+    downloadQR();
+    btn.textContent = '💾 ดาวน์โหลดแทนแล้ว';
+    setTimeout(() => btn.textContent = orig, 2000);
+  }
+}
+
+// === Example chips ===
+function setExample(text) {
+  document.getElementById('inputText').value = text;
+  updateCharCount();
+  generateQR();
+}
+
+// === Character counter ===
+function updateCharCount() {
+  const text = document.getElementById('inputText').value;
+  document.getElementById('charCount').textContent = text.length;
+  document.getElementById('btnGenerate').disabled = false;
+}
+
+document.getElementById('inputText').addEventListener('input', updateCharCount);
+
+// === PWA: Service Worker Registration ===
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('service-worker.js')
+      .then(reg => console.log('Service Worker registered:', reg.scope))
+      .catch(err => console.log('Service Worker registration failed:', err));
+  });
+}
+
+// === PWA: Install Prompt ===
+let deferredPrompt = null;
+
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+  document.getElementById('btnInstall').classList.add('visible');
+});
+
+async function installApp() {
+  if (!deferredPrompt) {
+    alert('แอปถูกติดตั้งแล้ว หรือเบราว์เซอร์ไม่รองรับการติดตั้ง\n\nลองใช้ Chrome/Edge บน desktop หรือ "Add to Home Screen" บนมือถือ');
+    return;
+  }
+  deferredPrompt.prompt();
+  const { outcome } = await deferredPrompt.userChoice;
+  if (outcome === 'accepted') {
+    document.getElementById('btnInstall').classList.remove('visible');
+  }
+  deferredPrompt = null;
+}
+
+// Hide install button if already installed
+window.addEventListener('appinstalled', () => {
+  document.getElementById('btnInstall').classList.remove('visible');
+  deferredPrompt = null;
+});
+
+// Enter to generate
+document.getElementById('inputText').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' && e.ctrlKey) {
+    generateQR();
+  }
+});
+</script>
+
+</body>
+</html>
